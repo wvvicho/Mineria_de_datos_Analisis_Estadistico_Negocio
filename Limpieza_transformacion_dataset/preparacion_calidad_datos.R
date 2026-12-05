@@ -3,7 +3,7 @@ library(dplyr)
 library(stringr)
 library(lubridate)
 
-datos_crudos <- read_excel("Dataset Alternativa.xlsx", sheet = "Datos_sucios")
+datos_crudos <- read_excel("../dataset_sucio.xlsx", sheet = "Datos_sucios")
 
 nrow(datos_crudos)
 ncol(datos_crudos)
@@ -67,5 +67,5 @@ nrow(datos_limpios)
 colSums(is.na(datos_limpios))
 summary(datos_limpios)
 
-saveRDS(datos_limpios, "datos_limpios_ventas.rds")
-write.csv(datos_limpios, "datos_limpios_ventas.csv", row.names = FALSE, fileEncoding = "UTF-8")
+saveRDS(datos_limpios, "../datos_limpios_ventas.rds")
+write.csv(datos_limpios, "../datos_limpios_ventas.csv", row.names = FALSE, fileEncoding = "UTF-8")
