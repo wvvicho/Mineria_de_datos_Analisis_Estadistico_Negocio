@@ -7,7 +7,7 @@ library(pROC)
 
 librerias <- c("tidyverse", "broom", "car", "lmtest", "sandwich", "pROC")
 
-install.packages(librerias, repos = "https://cloud.r-project.org")
+#install.packages(librerias, repos = "https://cloud.r-project.org")
 
 df <- read_csv("datos_limpios_ventas.csv") |>
   mutate(campana = relevel(factor(campana), ref = "Sin campaña"),
@@ -45,4 +45,36 @@ anova(g0, g1, test = "Chisq")
 tidy(g1, conf.int = TRUE, exponentiate = TRUE) 
 vif(g1)
 auc(roc(pedidos_resueltos$problema, fitted(g1)))       
-1 - logLik(g1) / logLik(update(g1, . ~ 1))     
+1 - logLik(g1) / logLik(update(g1, . ~ 1))
+
+
+#Exportar resultados de modelos para PowerBI
+
+coef_lm <- tidy(modelo_campaña, conf.int = TRUE) |>
+  mutate(
+    efecto_pct = (exp(estimate) - 1) * 100,
+    ic_inf_pct = (exp(conf.low) - 1) * 100,
+    ic_sup_pct = (exp(conf.high) - 1) * 100
+  )
+
+write_csv(coef_lm, "modelo_lineal_campana.csv")
+
+coef_glm <- tidy(g1, conf.int = TRUE, exponentiate = TRUE)
+write_csv(coef_glm, "modelo_logistico_problema.csv")
+
+metricas_resumen <- tibble(
+  modelo = c("LM_Campana", "GLM_Problema"),
+  r2_o_pseudo_r2 = c(
+    glance(modelo_campaña)$r.squared,
+    as.numeric(1 - logLik(g1) / logLik(update(g1, . ~ 1)))
+  ),
+  auc_roc = c(NA_real_, as.numeric(auc(roc(pedidos_resueltos$problema, fitted(g1))))),
+  n_observaciones = c(nrow(ventas_efectivas), nrow(pedidos_resueltos)),
+  n_influyentes_cook = c(
+    sum(cooks.distance(modelo_campaña) > 4 / nrow(ventas_efectivas)),
+    NA_integer_
+  ),
+  fecha_analisis = Sys.Date()
+)
+
+write_csv(metricas_resumen, "metricas_modelos.csv")

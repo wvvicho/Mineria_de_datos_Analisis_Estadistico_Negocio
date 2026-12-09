@@ -1,0 +1,3 @@
+modelo,r2_o_pseudo_r2,auc_roc,n_observaciones,n_influyentes_cook,fecha_analisis
+LM_Campana,0.1908948445405914,NA,2675,71,2026-12-08
+GLM_Problema,0.013855624503357089,0.591667686926104,2537,NA,2026-12-08
